@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive"><title>Álbum particular</title>
+<style>
+:root{--ink:#442c2e;--wine:#873e50;--muted:#805f61;--line:#eadbd6;--cream:#fffaf7;--blush:#f8eae5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);font:15px/1.45 "Segoe UI",Arial,sans-serif;color:var(--ink);padding-bottom:110px}
+button,a{font:inherit;cursor:pointer;border:none;text-decoration:none;background:none;color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .2s,color .2s;touch-action:manipulation}
+button{padding:0}button:disabled{opacity:.57;cursor:wait}
+button:focus-visible,a:focus-visible{outline:3px solid #cf8135;outline-offset:3px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+[hidden]{display:none!important}
+main,header{width:min(1440px,92%);margin:auto}
+.hero{background:linear-gradient(105deg,#f8e6e1 10%,#f9efea 54%,#efd6ce);border-bottom:1px solid var(--line)}
+header{display:grid;grid-template-columns:.93fr 1.07fr;align-items:center;gap:3%;padding:36px 0}
+.intro{text-align:center}
+.bow{width:118px;height:61px;color:#995968;stroke-width:1.55}
+h1{font:italic clamp(62px,7.3vw,110px)/1 Georgia,serif;margin:1px 0 12px;letter-spacing:-.07em;color:#713745;padding-right:10px}
+.age{font:normal 25px/1.2 Georgia,serif;display:flex;align-items:center;justify-content:center;gap:18px;color:#854958}
+.age:before,.age:after{content:'';width:62px;height:1px;background:#c3937d}
+.date{font-size:12px;color:#7c4b51;font-weight:600;letter-spacing:2.5px;margin:19px 0 20px}
+.cta{background:var(--wine);color:white;border-radius:32px;padding:13px 22px;font-weight:600;font-size:14px}
+.cta:hover{background:#652539}.muted{font-size:13px;color:var(--muted);margin:9px 0}
+.cover{display:grid;grid-template-columns:1fr 1.07fr;grid-template-rows:1fr 1fr;gap:7px;aspect-ratio:1.62;transform:rotate(1.3deg);background:white;border:9px solid white;box-shadow:0 10px 24px #512f2421}
+.cover button{min-height:0;min-width:0;overflow:hidden}.cover button:first-child{grid-row:span 2}
+.cover img{width:100%;height:100%;object-fit:cover;object-position:center 32%}
+.cover button:nth-child(2) img{object-position:center 17%}
+.top,.tools,.info,.actions,.selection,footer,.modalFoot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top{padding:36px 0 18px}
+h2{font:normal clamp(30px,3vw,43px)/1.2 Georgia,serif;margin:0;letter-spacing:-.035em}
+.tools{padding:0 0 18px;gap:15px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button,.selectedTab{padding:9px 14px;border-radius:26px;font-weight:500;font-size:14px;color:#693e43}
+nav button:hover,.selectedTab:hover,.selectedTab.on{background:var(--blush)}
+nav .on{background:#703642!important;color:white}
+.selectedTab{border:1px solid #d5b8b4;color:var(--wine);font-weight:600}
+.link{font-size:14px;color:#743546;font-weight:600;padding:8px 0;white-space:nowrap}
+.link:hover{text-decoration:underline}
+.info{color:var(--muted);font-size:13px;margin:0 0 16px;border-top:1px solid var(--line);padding-top:10px}
+#gallery{display:flex;flex-wrap:wrap;gap:16px 14px}
+.card{position:relative;min-width:0;display:flex;flex-direction:column;gap:5px}
+.open{width:100%;border-radius:6px;overflow:hidden;position:relative;background:#efdfdc;display:block}
+.open img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.open:hover img,.cover button:hover img{transform:scale(1.025)}
+.tick,.circle{border-radius:100%;width:39px;height:39px;background:white;color:#593339;box-shadow:0 2px 12px #310c1624}
+.tick{position:absolute;top:12px;left:12px;width:32px;height:32px;background:#fff9;border:2px solid #fff;color:transparent;backdrop-filter:blur(8px)}
+.tick:hover{color:var(--wine);background:white}
+.marked .tick{background:var(--wine);color:white}
+.marked .open:after{position:absolute;inset:0;border:4px solid var(--wine);border-radius:6px;content:''}
+.actions{font-size:13px;font-weight:600;color:#755860;letter-spacing:1px;padding:0 4px;flex-wrap:nowrap;gap:2px}
+.actions a{color:var(--wine);height:34px;width:40px;border-radius:20px}
+.actions a:hover,.circle:hover{background:#f2dcd7}
+.selection{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;border:1px solid #ebdbd8;border-radius:22px;background:white;box-shadow:0 6px 30px #37121627;z-index:2;padding:13px 16px 13px 22px;width:min(93%,660px)}
+.selection span{font-weight:600}.selection .link{margin-right:auto}
+#message{position:fixed;bottom:109px;left:50%;transform:translateX(-50%);background:#492a32;color:white;z-index:4;padding:11px 20px;border-radius:14px;text-align:center;max-width:92%}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);margin-top:32px;padding-top:20px}
+dialog{border:none;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#20181a;color:white}
+dialog[open]{display:grid;grid-template-rows:60px minmax(0,1fr) auto}
+body:has(dialog[open]){overflow:hidden}
+.modalTop,.modalFoot{display:flex;align-items:center;padding:10px 20px;gap:14px}
+.modalTop span{margin-right:auto}
+.modalFoot{justify-content:center;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.modalFoot .cta{background:#fff4ed;color:var(--wine)}
+#choose{border:1px solid #fffb;background:none;color:white}
+#choose.on{background:#804958}
+.stage{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:0;padding:0 16px}
+#viewport{width:100%;height:100%;min-width:0;overflow:auto;text-align:center}
+#photo{width:100%;height:100%;object-fit:contain;display:block}
+#choose{border:1px solid #fffb;background:none;color:white}
+#choose.on{background:#804958}
+.stage{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:0;padding:0 16px}
+#viewport{width:100%;height:100%;min-width:0;overflow:auto;text-align:center}
+#photo{width:100%;height:100%;object-fit:contain;display:block}
+#viewport.zoom{cursor:zoom-out}#viewport.zoom img{width:auto;height:auto}
+#empty{text-align:center;padding:75px 10px;color:var(--muted)}
+@media(max-width:850px){
+ header{grid-template-columns:1fr;padding:16px 0 28px;gap:14px}
+ .cover{width:min(96%,480px);margin:auto;transform:none;gap:4px;border-width:6px}
+ .bow{height:38px;width:85px}.age{font-size:22px}h1{margin:0 0 5px}.date{margin:12px auto;font-size:10px}
+ .top{padding-top:25px}.tools{gap:6px}nav{gap:4px}nav button,.selectedTab{padding:8px 11px;font-size:13px}
+ #gallery{gap:12px 8px}.tick{left:7px;top:7px}
+ .stage{position:relative;padding:0;gap:0}.stage .circle{position:absolute;width:34px;height:34px;opacity:.84}#prev{left:6px}#next{right:6px}
+ .modalFoot{gap:8px;padding:12px 4px 20px}.modalFoot .cta{padding:12px 13px;font-size:13px}.modalTop{font-size:13px;padding:8px 12px}
+ .selection{padding:10px 14px;gap:8px;bottom:9px;font-size:13px}.selection .link{margin:0}.selection .cta{padding:11px 14px}
+}
+@media(max-width:520px){.selection .cta{width:100%}#message{bottom:126px;font-size:13px}.actions{padding:0;font-size:12px}.actions a{width:33px}}
+</style></head>
+<body>
+<section id="gate" style="max-width:500px;margin:14vh auto;padding:24px;text-align:center"><div class="age">Álbum particular</div><h2 style="margin:22px auto">Fotos da festa</h2><p id="note" role="status" style="margin-bottom:24px">Use o link completo que você recebeu para abrir as fotos.</p><form id="unlock"><input type="password" aria-label="Link ou chave de acesso" autocomplete="off" placeholder="Cole o link ou a chave de acesso" name="access" required style="width:100%;padding:16px;border:1px solid var(--line);border-radius:12px;margin-bottom:16px;font-size:16px"><button type="submit" class="cta">Abrir álbum</button></form></section>
+<div id="private" hidden>
+<svg style="display:none" aria-hidden="true"><defs>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="yes" viewBox="0 0 24 24"><path d="m5 12 5 5L20 6"/></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 4 13C-2 6 7 0 12 7c5-7 14-1 8 6Z"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+</defs></svg>
+<div class="hero" id="top"><header>
+<div class="intro">
+<svg class="bow" viewBox="0 0 160 82" aria-hidden="true"><path d="M74 34C19-21 7 22 36 37c13 7 29 4 38 1M86 34c55-55 67-12 38 3-13 7-29 4-38 1M72 34Q18 9 32 34M88 34q54-25 40 0M74 30Q76 27 85 30Q89 35 85 41Q80 44 74 41Q71 35 74 30ZM75 41C58 49 58 76 20 65l10-5-2-9c20 12 30-8 44-12M85 41c17 8 17 35 55 24l-10-5 2-9c-20 12-30-8-44-12"/><path stroke="#b99059" d="M7 18v10M2 23h10m141 9v10m-5-5h10M75 9h8m-4-4v8"/></svg>
+<h1>Rebeca</h1><div class="age">5 anos</div>
+<div class="date" id="date"></div>
+<a id="all" class="cta" href="#" download><svg><use href="#down"/></svg> Baixar todas as fotos</a>
+<p class="muted" id="total"></p>
+</div><div class="cover"></div></header></div>
+<main>
+<div class="top"><h2>Álbum da festa</h2><button class="selectedTab" id="mine"><svg><use href="#heart"/></svg>Seleção <span id="counter">0</span></button></div>
+<div class="tools"><nav aria-label="Filtrar por momento"></nav></div>
+<div class="info"><span id="hint"></span><button class="link" id="selectAll">Selecionar todas</button></div>
+<section id="gallery" aria-label="Fotos"></section>
+<div id="empty" hidden>Marque o círculo nas fotos que quiser baixar juntas.<br><button class="link" id="back">Ver todas as fotos</button></div>
+<footer><span>Rebeca · 5 anos</span><a class="link" href="#top">Voltar ao início ↑</a></footer>
+</main>
+<div class="selection" hidden><span id="count"></span><button class="link" id="clear">Limpar seleção</button><button class="cta" id="batch"><svg><use href="#down"/></svg><span>Baixar seleção</span></button></div>
+<div id="message" role="status" hidden></div>
+<dialog aria-label="Prévia da foto">
+<div class="modalTop"><span id="caption"></span><button class="circle" id="exit" aria-label="Fechar"><svg><use href="#close"/></svg></button></div>
+<div class="stage"><button class="circle" id="prev" aria-label="Foto anterior"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div id="viewport"><img id="photo" alt=""></div><button class="circle" id="next" aria-label="Próxima foto"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
+<div class="modalFoot"><button class="cta" id="choose"></button><a class="cta" id="single" download><svg><use href="#down"/></svg>Baixar foto</a></div></dialog>
+</div><script src="album.js"></script></body></html>
