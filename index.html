@@ -87,7 +87,7 @@ body:has(dialog[open]){overflow:hidden}
 @media(max-width:520px){.selection .cta{width:100%}#message{bottom:126px;font-size:13px}.actions{padding:0;font-size:12px}.actions a{width:33px}}
 </style></head>
 <body>
-<section id="gate" style="max-width:500px;margin:14vh auto;padding:24px;text-align:center"><div class="age">Álbum particular</div><h2 style="margin:22px auto">Fotos da festa</h2><p id="note" role="status" style="margin-bottom:24px">Use o link completo que você recebeu para abrir as fotos.</p><form id="unlock"><input type="password" aria-label="Link ou chave de acesso" autocomplete="off" placeholder="Cole o link ou a chave de acesso" name="access" required style="width:100%;padding:16px;border:1px solid var(--line);border-radius:12px;margin-bottom:16px;font-size:16px"><button type="submit" class="cta">Abrir álbum</button></form></section>
+<section id="gate" style="max-width:500px;margin:14vh auto;padding:24px;text-align:center"><div class="age">Álbum particular</div><h2 style="margin:22px auto">Fotos da festa</h2><p id="note" role="status" style="margin-bottom:24px">Digite a senha que você recebeu para ver e baixar as fotos.</p><form id="unlock"><input type="password" aria-label="Senha do álbum" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Senha do álbum" id="access" required style="width:100%;padding:16px;border:1px solid var(--line);border-radius:12px;margin-bottom:16px;font-size:16px"><button type="submit" disabled class="cta">Abrir álbum</button></form></section>
 <div id="private" hidden>
 <svg style="display:none" aria-hidden="true"><defs>
 <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
@@ -117,4 +117,4 @@ body:has(dialog[open]){overflow:hidden}
 <div class="modalTop"><span id="caption"></span><button class="circle" id="exit" aria-label="Fechar"><svg><use href="#close"/></svg></button></div>
 <div class="stage"><button class="circle" id="prev" aria-label="Foto anterior"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div id="viewport"><img id="photo" alt=""></div><button class="circle" id="next" aria-label="Próxima foto"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
 <div class="modalFoot"><button class="cta" id="choose"></button><a class="cta" id="single" download><svg><use href="#down"/></svg>Baixar foto</a></div></dialog>
-</div><script src="album.js"></script></body></html>
+</div><script src="album.js?v=r3"></script></body></html>

@@ -1,7 +1,7 @@
 const vault=document.querySelector('#gate'), unlock=document.querySelector('#unlock');
 let key,version;
 async function decrypt(id,cache='default'){
- const response=await fetch('media/'+id+'.bin'+(version?'?v='+version:''),{cache,referrerPolicy:'no-referrer'});
+ const response=await fetch('media/'+id+'.bin'+(version?'?v='+version:'?v=r3'),{cache,referrerPolicy:'no-referrer'});
  if(!response.ok)throw Error('Arquivo indisponível');
  const data=new Uint8Array(await response.arrayBuffer());
  return crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12),additionalData:new TextEncoder().encode(id)},key,data.subarray(12))
@@ -9,19 +9,27 @@ async function decrypt(id,cache='default'){
 async function enter(value){
  const err=document.querySelector('#note');
  try{
-  const s=value.split('#').pop().trim();
-  if(!/^[A-Za-z0-9_-]{43}$/.test(s))throw Error();
-  const bytes=Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')+'='),v=>v.charCodeAt(0));
-  key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt']);
+  const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(value.trim()),'PBKDF2',false,['deriveKey']);
+  key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:Uint8Array.from(atob('3uMhO8dJiovrNRZmm6lQZqslQT9Bzg7n'),c=>c.charCodeAt(0)),iterations:1200000},material,{name:'AES-GCM',length:256},false,['decrypt']);
   const manifest=JSON.parse(new TextDecoder().decode(await decrypt('album','no-store')));
   version=manifest.v;
   document.querySelector('#date').textContent=manifest.date;
   vault.remove();document.getElementById('private').hidden=false;
   start(manifest.photos);
- }catch(e){if(document.body.contains(vault))err.textContent='Não foi possível abrir o álbum. Confira o link completo e a conexão.';else throw e}
+ }catch(e){if(document.body.contains(vault))err.textContent='Não foi possível abrir o álbum. Confira a senha e a conexão.';else throw e}
 }
-unlock.onsubmit=e=>{e.preventDefault();let s=unlock.elements.access.value;unlock.reset();enter(s)};
-if(location.hash.length>1)enter(location.hash.slice(1));
+if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+const enterButton=unlock.querySelector('button');
+enterButton.disabled=false;
+unlock.onsubmit=async e=>{
+ e.preventDefault();
+ if(enterButton.disabled)return;
+ enterButton.disabled=true;enterButton.textContent='Abrindo…';
+ const input=document.getElementById('access');
+ const value=input.value;input.value='';
+ document.getElementById('note').textContent='Verificando a senha…';
+ try {await enter(value)} finally {enterButton.disabled=false;enterButton.textContent='Abrir álbum';if(input.isConnected)input.focus()}
+};
 function start(photos){
 const urls=new Map(), pending=new Map();
 async function imageBlob(id){
