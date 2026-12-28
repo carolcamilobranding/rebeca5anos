@@ -1,7 +1,7 @@
 const vault=document.querySelector('#gate'), unlock=document.querySelector('#unlock');
 let key,version;
 async function decrypt(id,cache='default'){
- const response=await fetch('media/'+id+'.bin'+(version?'?v='+version:'?v=r9'),{cache,referrerPolicy:'no-referrer'});
+ const response=await fetch('media/'+id+'.bin'+(version?'?v='+version:'?v=r14'),{cache,referrerPolicy:'no-referrer'});
  if(!response.ok)throw Error('Arquivo indisponível');
  const data=new Uint8Array(await response.arrayBuffer());
  return crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12),additionalData:new TextEncoder().encode(id)},key,data.subarray(12))
