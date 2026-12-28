@@ -1,7 +1,7 @@
 const vault=document.querySelector('#gate'), unlock=document.querySelector('#unlock');
 let key,version;
 async function decrypt(id,cache='default'){
- const response=await fetch('media/'+id+'.bin'+(version?'?v='+version:'?v=r15'),{cache,referrerPolicy:'no-referrer'});
+ const response=await fetch('media/'+id+'.bin'+(version?'?v='+version:'?v=r16'),{cache,referrerPolicy:'no-referrer'});
  if(!response.ok)throw Error('Arquivo indisponível');
  const data=new Uint8Array(await response.arrayBuffer());
  return crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12),additionalData:new TextEncoder().encode(id)},key,data.subarray(12))
@@ -10,7 +10,7 @@ async function enter(value){
  const err=document.querySelector('#note');
  try{
   const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(value.trim()),'PBKDF2',false,['deriveKey']);
-  key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:Uint8Array.from(atob('3uMhO8dJiovrNRZmm6lQZqslQT9Bzg7n'),c=>c.charCodeAt(0)),iterations:1200000},material,{name:'AES-GCM',length:256},false,['decrypt']);
+  key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:Uint8Array.from(atob('TNiJPj+B9xTbkz92QzKUPyZjY2wNdq0O'),c=>c.charCodeAt(0)),iterations:1200000},material,{name:'AES-GCM',length:256},false,['decrypt']);
   const manifest=JSON.parse(new TextDecoder().decode(await decrypt('album','no-store')));
   version=manifest.v;
   document.querySelector('#date').textContent=manifest.date;
