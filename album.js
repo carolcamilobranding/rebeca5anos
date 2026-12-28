@@ -16,6 +16,7 @@ async function enter(value){
   document.querySelector('#date').textContent=manifest.date;
   vault.remove();document.getElementById('private').hidden=false;
   start(manifest.photos);
+  iniciarFilmes({read:decrypt,key}).catch(()=>{document.getElementById('filmNotice').textContent='Não foi possível carregar os vídeos. Atualize a página para tentar novamente.'});
  }catch(e){if(document.body.contains(vault))err.textContent='Não foi possível abrir o álbum. Confira a senha e a conexão.';else throw e}
 }
 if(location.hash)history.replaceState(null,'',location.pathname+location.search);
@@ -171,4 +172,129 @@ document.addEventListener('click',async event=>{
 },true)
 }
 
+
+
+async function iniciarFilmes(config){
+ const el=id=>document.getElementById(id), deck=el('filmGrid'), bulk=el('filmAll'), info=el('filmNotice'), dlg=el('filmPlayer'), player=el('playing'), wait=el('filmWait'), save=el('filmSave');
+ const icon='<svg aria-hidden="true"><use href="#down"/></svg>';
+ const play='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4.5v15L20 12Z" fill="currentColor" stroke="none"/></svg>';
+ const fmt=n=>(n/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' MB';
+ const remote='https://raw.githubusercontent.com/carolcamilobranding/rebeca5anos/09678bb3e3d111fffea38f932b46f7092b3b1a30/';
+ const online=!!config.read;
+ const base='Videos/';
+ const films=online?JSON.parse(new TextDecoder().decode(await config.read('filmes'))):config.movies;
+ let active=null,job=null,held=null;
+ const buttons=[];
+ const mark=async (id,signal)=>{
+  for(let i=0;i<3;i++){
+   const sub=new AbortController(),cancel=()=>sub.abort();
+   if(signal.aborted)throw new DOMException('Cancelado','AbortError');
+   signal.addEventListener('abort',cancel,{once:true});
+   const timer=setTimeout(cancel,90000);
+   try{
+    const r=await fetch(remote+id+'.bin',{mode:'cors',credentials:'omit',referrerPolicy:'no-referrer',signal:sub.signal,cache:i?'reload':'default'});
+    if(!r.ok)throw Error('Parte indisponível');
+    const b=new Uint8Array(await r.arrayBuffer());
+    return await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12),additionalData:new TextEncoder().encode(id)},config.key,b.subarray(12));
+   }catch(error){if(i===2||signal.aborted)throw error;await new Promise(r=>setTimeout(r,600*(i+1)))}
+   finally{clearTimeout(timer);signal.removeEventListener('abort',cancel)}
+  }
+ };
+ async function movie(f,signal,progress){
+  if(held?.id===f.id){progress(f.bytes);return held.blob}
+  const chunks=[];let next=0;
+  async function worker(){
+   while(next<f.parts.length){
+    const i=next++,b=await mark(f.parts[i],signal);
+    chunks[i]=new Blob([b]);progress(b.byteLength)
+   }
+  }
+  await Promise.all([worker(),worker(),worker()]);
+  const blob=new Blob(chunks,{type:'video/mp4'});
+  if(blob.size!==f.bytes)throw Error('Arquivo incompleto');
+  return blob;
+ }
+ function zip(files){
+  const head=(...args)=>{const buf=new Uint8Array(args.reduce((a,x)=>a+x[0],0)),v=new DataView(buf.buffer);let k=0;for(const [n,x] of args){if(n===2)v.setUint16(k,x,true);else v.setUint32(k,x,true);k+=n}return buf};
+  const data=[],dir=[];let offset=0,len=0;
+  for(const {f,b} of files){
+   const n=new TextEncoder().encode(f.file);
+   const h=[[2,20],[2,2048],[2,0],[2,0],[2,(46<<9)|(9<<5)|26],[4,f.crc],[4,f.bytes],[4,f.bytes],[2,n.length],[2,0]];
+   const a=head([4,0x04034b50],...h),d=head([4,0x02014b50],[2,20],...h,[2,0],[2,0],[2,0],[4,0],[4,offset]);
+   data.push(a,n,b);dir.push(d,n);offset+=a.length+n.length+b.size;len+=d.length+n.length
+  }
+  return new Blob([...data,...dir,head([4,0x06054b50],[4,0],[2,files.length],[2,files.length],[4,len],[4,offset],[2,0])],{type:'application/zip'})
+ }
+ function download(href,name){
+  const a=document.createElement('a');a.href=href;a.download=name;
+  document.body.append(a);a.click();a.remove()
+ }
+ function lock(yes){for(const button of buttons)button.disabled=yes}
+ async function action(f,watch=false){
+  if(job)return;
+  const name=f?f.file:'Rebeca - 4 videos.zip';
+  if(!online&&!watch){download(base+encodeURIComponent(name),name);return}
+  info.textContent='';
+  if(watch){
+   active=f;el('filmTitle').textContent=f.title;wait.textContent='Preparando vídeo…';wait.hidden=false;player.hidden=true;save.disabled=true;
+   dlg.showModal()
+  }
+  const run=new AbortController();job=run;lock(true);
+  const all=f?[f]:films;
+  const size=all.reduce((s,v)=>s+v.bytes,0);
+  let done=0;
+  const output=watch?wait:info;
+  const status=document.createElement('span');
+  output.replaceChildren(status);
+  if(!watch){
+   const cancel=document.createElement('button');cancel.id='cancelMovie';cancel.textContent='Cancelar';
+   cancel.onclick=()=>{if(job===run){job=null;run.abort();lock(false);info.textContent='Download cancelado.'}};
+   output.append(cancel);
+  }
+  const progress=n=>{done+=n;if(job===run)status.textContent=(watch?'Carregando vídeo':f?'Preparando '+f.title:'Preparando o ZIP')+' · '+Math.floor(100*done/size)+'%'};
+  progress(0);
+  try{
+   const list=[];
+   if(online)for(const item of all)list.push({f:item,b:await movie(item,run.signal,progress)});
+   if(job!==run||run.signal.aborted)return;
+   if(watch){
+    const url=online?URL.createObjectURL(list[0].b):base+encodeURIComponent(f.file);
+    held={id:f.id,blob:list[0]?.b,url};player.src=url;player.hidden=false;wait.hidden=true;save.disabled=false;
+    player.play().catch(()=>{})
+   }else{
+    const url=URL.createObjectURL(f?list[0].b:zip(list));
+    download(url,name);setTimeout(()=>URL.revokeObjectURL(url),120000);
+    info.textContent='Arquivo pronto. Confira os downloads do navegador.'
+   }
+  }catch(err){
+   if(!run.signal.aborted)output.textContent='Não foi possível carregar. Confira a conexão e tente novamente.';
+   run.abort()
+  }finally{if(job===run){job=null;lock(false)}}
+ }
+ dlg.onclose=()=>{
+  if(job){job.abort();job=null;lock(false)}
+  player.pause();player.removeAttribute('src');player.load();
+  if(held&&online)URL.revokeObjectURL(held.url);
+  active=held=null
+ };
+ el('filmClose').onclick=()=>dlg.close();
+ save.onclick=()=>{if(active&&held)download(held.url,active.file)};
+ for(const f of films){
+  const item=document.createElement('article');item.className='filmItem';
+  item.innerHTML='<button class="movie"><img alt=""><span class="play">'+play+'</span><span class="filmTime"></span></button><h3></h3><div class="filmActions"><button class="link">'+icon+'Baixar MP4</button><span class="filmSize"></span></div>';
+  const cover=item.querySelector('img'),open=item.querySelector('.movie'),dl=item.querySelector('.link');
+  open.setAttribute('aria-label','Assistir a '+f.title);dl.setAttribute('aria-label','Baixar '+f.title+' em MP4');
+  item.querySelector('h3').textContent=f.title;
+  item.querySelector('.filmTime').textContent='0:'+String(f.seconds).padStart(2,'0');
+  item.querySelector('.filmSize').textContent=fmt(f.bytes);
+  dl.onclick=()=>action(f);open.onclick=()=>action(f,true);buttons.push(open,dl);
+  deck.append(item);
+  if(online)config.read(f.id).then(b=>cover.src=URL.createObjectURL(new Blob([b],{type:'image/jpeg'}))).catch(()=>cover.hidden=true);
+  else cover.src=base+f.id+'.jpg'
+ }
+ bulk.innerHTML=icon+'Baixar os 4 vídeos · '+fmt(films.reduce((n,v)=>n+v.bytes,0));
+ bulk.disabled=false;bulk.onclick=()=>action(null);buttons.push(bulk);
+ el('filmJump').onclick=()=>{el('videos').scrollIntoView({block:'start'});el('filmsHeading').focus({preventScroll:true})};
+ if(new URLSearchParams(location.search).get('area')==='videos')el('filmJump').click()
+}
 

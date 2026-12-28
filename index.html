@@ -85,9 +85,47 @@ body:has(dialog[open]){overflow:hidden}
  .selection{padding:10px 14px;gap:8px;bottom:9px;font-size:13px}.selection .link{margin:0}.selection .cta{padding:11px 14px}
 }
 @media(max-width:520px){.selection .cta{width:100%}#message{bottom:126px;font-size:13px}.actions{padding:0;font-size:12px}.actions a{width:33px}}
+
+#videos{padding:36px 0 30px;border-bottom:1px solid var(--line);scroll-margin-top:10px}
+.filmsHead,.filmActions,.filmFoot,.filmTop,.filmTools{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.filmsHead{flex-wrap:wrap;margin-bottom:20px}
+.filmsHead p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.filmTools{justify-content:center;flex-wrap:wrap;gap:10px}
+.filmTools .selectedTab,.filmsHead .selectedTab{padding:12px 18px}
+#filmGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.65vw,26px)}
+.filmItem{min-width:0;display:flex;flex-direction:column}
+.movie{position:relative;display:block;overflow:hidden;isolation:isolate;background:var(--blush);width:100%;aspect-ratio:4/5;border-radius:16px;color:white}
+.movie img{width:100%;height:100%;display:block;object-fit:cover;object-position:50% 29%;transition:transform .35s}
+.movie:hover img{transform:scale(1.03)}
+.movie:after{content:"";position:absolute;inset:48% 0 0;background:linear-gradient(transparent,rgba(38,13,17,.53));pointer-events:none}
+.movie .play{position:absolute;bottom:14px;left:14px;z-index:1;background:#fffc;color:var(--wine);display:grid;place-items:center;width:43px;height:43px;border-radius:50%}
+.movie .play svg{width:22px;height:22px}
+.filmTime{position:absolute;right:15px;bottom:21px;z-index:1;font-size:14px;line-height:1.4;font-weight:600;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #2e1018}
+.filmItem h3{font:normal clamp(21px,1.85vw,30px)/1.16 Georgia,serif;letter-spacing:-.04em;margin:15px 0 9px}
+.filmActions{margin-top:auto;flex-wrap:wrap;gap:4px 9px;color:var(--muted);font-size:13px}
+.filmActions .link{gap:6px;min-height:40px}.filmActions svg{width:18px;height:18px}
+.filmActions .link:hover{color:#4a1423}
+#filmPlayer{background:#21191d;grid-template-rows:56px minmax(0,1fr) auto}
+.filmTop,.filmFoot{width:min(820px,95%);margin:auto;padding:8px 4px}
+.filmTop{font:22px Georgia,serif}
+.filmFoot{justify-content:center;padding:14px 4px max(14px,env(safe-area-inset-bottom))}
+.filmStage{position:relative;min-height:0;width:100%;display:grid;place-items:center}
+#playing{position:absolute;width:100%;height:100%;object-fit:contain}
+#filmWait{color:white;text-align:center;max-width:90%;font-size:16px}
+.filmNotice:not(:empty){background:var(--blush);color:#562537;padding:12px 18px;margin:12px 0;border-radius:10px}
+#videos button:disabled,.filmFoot button:disabled{cursor:progress;opacity:.68}
+@media(max-width:850px){#filmGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}#videos{padding:25px 0}.filmItem h3{margin:10px 0 5px;font-size:23px}.movie{aspect-ratio:3/4}.filmActions{font-size:12px}.filmActions .link{font-size:13px}}
+@media(max-width:540px){.filmsHead{margin-bottom:14px;gap:10px}.filmsHead .selectedTab{width:100%}#filmGrid{gap:17px 10px}.filmItem h3{font-size:20px}.movie .play{bottom:9px;left:9px;width:33px;height:33px}.filmTime{right:10px;bottom:15px;font-size:12px}.movie{border-radius:11px}.filmTools .selectedTab,.filmTools .cta{padding:11px 13px;font-size:13px}.filmActions{gap:1px 5px}.filmActions .link{font-size:13px;padding:6px 0}.filmActions svg{width:16px}.filmActions{min-height:39px}.filmsHead p{font-size:13px}.filmActions .filmSize{font-size:11px}.filmTop{font-size:20px}}
+@media(prefers-reduced-motion:reduce){.movie:hover img{transform:none}}
+.filmNotice:not(:empty){position:sticky;top:8px;z-index:2;box-shadow:0 4px 18px #37121612;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#cancelMovie{font-size:14px;color:#763546;text-decoration:underline;padding:5px 0;font-weight:600}
+#filmsHeading:focus{outline:none}
+@media(max-width:400px){.filmNotice:not(:empty){padding:10px;font-size:13px}.filmItem h3{min-height:1.16em}.filmActions{align-items:start}}
+
+
 </style></head>
 <body>
-<section id="gate" style="max-width:500px;margin:14vh auto;padding:24px;text-align:center"><div class="age">Álbum particular</div><h2 style="margin:22px auto">Fotos da festa</h2><p id="note" role="status" style="margin-bottom:24px">Digite a senha que você recebeu para ver e baixar as fotos.</p><form id="unlock"><input type="password" aria-label="Senha do álbum" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Senha do álbum" id="access" required style="width:100%;padding:16px;border:1px solid var(--line);border-radius:12px;margin-bottom:16px;font-size:16px"><button type="submit" disabled class="cta">Abrir álbum</button></form></section>
+<section id="gate" style="max-width:500px;margin:14vh auto;padding:24px;text-align:center"><div class="age">Álbum particular</div><h2 style="margin:22px auto">Fotos e vídeos da festa</h2><p id="note" role="status" style="margin-bottom:24px">Digite a senha que você recebeu para ver e baixar as fotos e os vídeos.</p><form id="unlock"><input type="password" aria-label="Senha do álbum" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Senha do álbum" id="access" required style="width:100%;padding:16px;border:1px solid var(--line);border-radius:12px;margin-bottom:16px;font-size:16px"><button type="submit" disabled class="cta">Abrir álbum</button></form></section>
 <div id="private" hidden>
 <svg style="display:none" aria-hidden="true"><defs>
 <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
@@ -100,10 +138,15 @@ body:has(dialog[open]){overflow:hidden}
 <svg class="bow" viewBox="0 0 160 82" aria-hidden="true"><path d="M74 34C19-21 7 22 36 37c13 7 29 4 38 1M86 34c55-55 67-12 38 3-13 7-29 4-38 1M72 34Q18 9 32 34M88 34q54-25 40 0M74 30Q76 27 85 30Q89 35 85 41Q80 44 74 41Q71 35 74 30ZM75 41C58 49 58 76 20 65l10-5-2-9c20 12 30-8 44-12M85 41c17 8 17 35 55 24l-10-5 2-9c-20 12-30-8-44-12"/><path stroke="#b99059" d="M7 18v10M2 23h10m141 9v10m-5-5h10M75 9h8m-4-4v8"/></svg>
 <h1>Rebeca</h1><div class="age">5 anos</div>
 <div class="date" id="date"></div>
-<a id="all" class="cta" href="#" download><svg><use href="#down"/></svg> Baixar todas as fotos</a>
+<div class="filmTools"><a id="all" class="cta" href="#" download><svg><use href="#down"/></svg> Baixar todas as fotos</a><button id="filmJump" class="selectedTab"><svg aria-hidden="true"><path d="M6 4v16l14-8Z"/></svg>Ver vídeos</button></div>
 <p class="muted" id="total"></p>
 </div><div class="cover"></div></header></div>
 <main>
+<section id="videos" aria-labelledby="filmsHeading">
+<div class="filmsHead"><div><h2 id="filmsHeading" tabindex="-1">Vídeos da festa</h2><p>4 vídeos em Full HD · MP4 vertical · 1080 × 1920</p></div>
+<button class="selectedTab" id="filmAll" disabled>Baixar os 4 vídeos</button></div>
+<div id="filmNotice" class="filmNotice" role="status"></div><div id="filmGrid"></div>
+</section>
 <div class="top"><h2>Álbum da festa</h2><button class="selectedTab" id="mine"><svg><use href="#heart"/></svg>Seleção <span id="counter">0</span></button></div>
 <div class="tools"><nav aria-label="Filtrar por momento"></nav></div>
 <div class="info"><span id="hint"></span><button class="link" id="selectAll">Selecionar todas</button></div>
@@ -117,4 +160,9 @@ body:has(dialog[open]){overflow:hidden}
 <div class="modalTop"><span id="caption"></span><button class="circle" id="exit" aria-label="Fechar"><svg><use href="#close"/></svg></button></div>
 <div class="stage"><button class="circle" id="prev" aria-label="Foto anterior"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><div id="viewport"><img id="photo" alt=""></div><button class="circle" id="next" aria-label="Próxima foto"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
 <div class="modalFoot"><button class="cta" id="choose"></button><a class="cta" id="single" download><svg><use href="#down"/></svg>Baixar foto</a></div></dialog>
-</div><script src="album.js?v=r16"></script></body></html>
+<dialog id="filmPlayer" aria-labelledby="filmTitle">
+<div class="filmTop"><span id="filmTitle"></span><button class="circle" id="filmClose" aria-label="Fechar vídeo"><svg><use href="#close"/></svg></button></div>
+<div class="filmStage"><span role="status" id="filmWait"></span><video id="playing" hidden controls playsinline preload="none"></video></div>
+<div class="filmFoot"><button id="filmSave" class="cta"><svg><use href="#down"/></svg>Baixar vídeo</button></div>
+</dialog>
+</div><script src="album.js?v=r17"></script></body></html>
